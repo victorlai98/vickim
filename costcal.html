@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Food Cost Lab</title>
+<style>
+:root{--g:#147a52;--dark:#153b2d;--mint:#e8f5ee;--bg:#f5f8f6;--line:#e1e9e4;--muted:#718078;--ink:#1b2c24;--red:#b42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
+button,input{font:inherit}
+header{background:white;border-bottom:1px solid var(--line)}
+.nav,main{max-width:1200px;margin:auto}
+.nav{padding:15px 22px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:800;font-size:17px}
+.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500}
+.status{font-size:12px;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#aaa;margin-right:7px}
+.ok .dot{background:#16a36a}
+main{padding:30px 22px 55px}
+.hero{margin-bottom:22px}
+.eyebrow{color:var(--g);font-size:11px;font-weight:800;letter-spacing:1.4px}
+h1{font-size:30px;margin:5px 0}
+.muted{color:var(--muted)}
+.layout{display:grid;grid-template-columns:1.5fr .8fr;gap:18px;align-items:start}
+.card{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 6px 22px #173b2d08;overflow:hidden}
+.head{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.head h2{font-size:16px;margin:0}
+.body{padding:19px}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}
+.field input,.search{width:100%;padding:10px;border:1px solid #d8e3dc;border-radius:8px;outline:none}
+.field input:focus,.search:focus{border-color:#68a98b;box-shadow:0 0 0 3px #e7f5ed}
+.food{max-width:550px}
+.section{display:flex;justify-content:space-between;font-weight:800;font-size:13px;margin:23px 0 10px}
+.ingredient{border:1px solid var(--line);border-radius:11px;padding:13px;margin-bottom:10px;background:#fcfefd}
+.ingtop{display:flex;justify-content:space-between;margin-bottom:10px;font-weight:800}
+.remove{border:0;background:#fff0ef;color:var(--red);border-radius:7px;padding:4px 9px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.grid .field:first-child{grid-column:1/-1}
+.unitrow{display:flex;gap:5px}
+.unitbtn{padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--muted);font-size:12px}
+.unitbtn.active{background:var(--mint);border-color:#a8d4bc;color:var(--g);font-weight:800}
+.costline{display:flex;justify-content:space-between;border-top:1px dashed var(--line);padding-top:9px;margin-top:10px;color:var(--muted);font-size:12px}
+.costline b{color:var(--dark);font-size:14px}
+.add{width:100%;padding:11px;border:1px dashed #a9cdb8;border-radius:9px;background:#f8fcf9;color:var(--g);font-weight:800}
+.price{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:1px solid transparent;border-radius:9px;padding:11px 14px;font-weight:750;cursor:pointer}
+.primary{background:var(--g);color:white}
+.secondary{background:white;border-color:var(--line)}
+.summary{position:sticky;top:15px}
+.total{padding:17px;border-radius:11px;background:var(--dark);color:white}
+.total small{opacity:.75}
+.total strong{display:block;font-size:30px;margin-top:4px}
+.metric{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #edf1ee}
+.metric span{color:var(--muted)}
+.marginbox{margin-top:14px;padding:14px;background:var(--mint);border-radius:11px}
+.marginbig{font-size:27px;font-weight:850;color:var(--g)}
+.bar{height:7px;background:#d2e8db;border-radius:9px;margin-top:8px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--g);width:0}
+.save{width:100%;margin-top:14px}
+.records{margin-top:19px}
+.records .head{gap:12px}
+.search{max-width:260px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:650px}
+th,td{text-align:left;padding:12px 15px;border-bottom:1px solid #edf1ee}
+th{background:#fbfdfc;color:var(--muted);font-size:10px;text-transform:uppercase}
+td{font-size:13px}
+.tiny{border:1px solid var(--line);background:white;border-radius:7px;padding:6px 9px;cursor:pointer}
+.del{color:var(--red)}
+.empty{text-align:center;padding:28px;color:var(--muted)}
+.toast{display:none;position:fixed;bottom:20px;right:20px;background:#18392b;color:white;padding:12px 16px;border-radius:9px}
+.toast.show{display:block}
+.toast.err{background:#922d24}
+.hint{font-size:11px;color:var(--muted);margin-top:6px}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.summary{position:static}}
+@media(max-width:520px){main{padding:22px 12px}.body{padding:14px}.grid{grid-template-columns:1fr 1fr}.grid .field:first-child{grid-column:1/-1}.price{grid-template-columns:1fr}.records .head{align-items:flex-start;flex-direction:column}.search{max-width:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="brand">◒ Food Cost Lab<small>RAW MATERIAL · COST · MARGIN</small></div>
+    <div class="status" id="status"><i class="dot"></i><span id="statusText">检查 Firebase…</span></div>
+  </div>
+</header>
+<main>
+  <div class="hero">
+    <div class="eyebrow">RECIPE COSTING WORKSPACE</div>
+    <h1>原材料本钱 & Margin 计算器</h1>
+    <div class="muted">记录每道食品的材料用量、实际成本和销售利润。</div>
+  </div>
+  <div class="layout">
+    <section class="card">
+      <div class="head"><h2 id="formTitle">建立食品成本记录</h2><span class="muted">RM · MYR</span></div>
+      <div class="body">
+        <div class="field food"><label>食品名称 / Food Name</label><input id="foodName" placeholder="例如：Chicken Chop、咖喱鸡饭" maxlength="120"></div>
+        <div class="section"><span>原材料清单 / Ingredients</span><span class="muted" id="count">0 项</span></div>
+        <div id="ingredients"></div>
+        <button class="add" id="add">＋ 添加材料</button>
+        <div class="section">销售价格 / Selling Price</div>
+        <div class="price">
+          <div class="field"><label>每份卖价 (RM)</label><input id="sell" type="number" min="0" step=".01" placeholder="18.00"></div>
+          <div class="field"><label>Margin 公式</label><input disabled value="(卖价 − 成本) ÷ 卖价"></div>
+        </div>
+        <div class="hint">材料成本 = 整包装价格 ÷ 包装总克重/个数 × 实际使用量。</div>
+      </div>
+    </section>
+    <aside class="card summary">
+      <div class="head"><h2>成本与利润分析</h2><span style="color:var(--g);font-size:11px">LIVE</span></div>
+      <div class="body">
+        <div class="total"><small>每份总材料成本 / Total Cost</small><strong id="total">RM 0.00</strong></div>
+        <div class="metric"><span>销售价格</span><b id="sumsell">RM 0.00</b></div>
+        <div class="metric"><span>毛利 / Gross Profit</span><b id="profit">RM 0.00</b></div>
+        <div class="metric"><span>成本占卖价</span><b id="costrate">—</b></div>
+        <div class="metric"><span>Markup</span><b id="markup">—</b></div>
+        <div class="marginbox">
+          <small>PROFIT MARGIN</small>
+          <div class="marginbig" id="margin">—</div>
+          <small id="note">填写卖价后自动计算</small>
+          <div class="bar"><span id="bar"></span></div>
+        </div>
+        <button class="btn primary save" id="save">保存食品记录</button>
+        <button class="btn secondary save" id="reset">清空 / 新建</button>
+      </div>
+    </aside>
+  </div>
+  <section class="card records">
+    <div class="head">
+      <div><h2>已保存的食品记录</h2><span class="muted" style="font-size:11px">资料储存在 Firebase Realtime Database</span></div>
+      <input id="search" class="search" placeholder="搜索食品名称…">
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>食品名称</th><th>材料数</th><th>总成本</th><th>卖价</th><th>毛利</th><th>Margin</th><th>操作</th></tr></thead>
+        <tbody id="records"><tr><td colspan="7" class="empty">读取中…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getDatabase, ref, onValue, push, set, update, remove } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAFcXHOxmh3v3kGcpiEh4XV--X8Z25NHoQ",
+  authDomain: "vkapp-22162.firebaseapp.com",
+  databaseURL: "https://vkapp-22162-default-rtdb.firebaseio.com",
+  projectId: "vkapp-22162",
+  storageBucket: "vkapp-22162.appspot.com",
+  messagingSenderId: "941859892617",
+  appId: "1:941859892617:web:0d4ef1300cd38043624558",
+  measurementId: "G-QW95378M42"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const recipesRef = ref(db, "recipes");
+
+const $ = s => document.querySelector(s);
+const st = { items: [], editing: null, records: [], timer: null };
+const money = n => "RM " + Number(n || 0).toFixed(2);
+const N = Number;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function toast(s, err = false) {
+  const t = $("#toast");
+  t.textContent = s;
+  t.className = "toast show" + (err ? " err" : "");
+  setTimeout(() => t.className = "toast", 3000);
+}
+
+function asArray(v) {
+  if (Array.isArray(v)) return v.filter(Boolean);
+  if (v && typeof v === "object") return Object.keys(v).sort((a, b) => a - b).map(k => v[k]).filter(Boolean);
+  return [];
+}
+
+function cost(x) {
+  return N(x.packageQty) > 0 ? N(x.packagePrice) / N(x.packageQty) * N(x.requiredQty) : 0;
+}
+
+function addItem(x = {}) {
+  st.items.push({ id: crypto.randomUUID(), materialName: "", unitType: "g", packageQty: "", packagePrice: "", requiredQty: "", ...x });
+  drawItems();
+  calc();
+}
+
+function drawItems() {
+  $("#count").textContent = st.items.length + " 项材料";
+  $("#ingredients").innerHTML = st.items.map((x, i) => `<div class="ingredient" data-id="${x.id}"><div class="ingtop"><span>材料 ${i + 1}</span><button class="remove" data-remove="${x.id}">移除</button></div><div class="grid">
+<div class="field"><label>材料名称</label><input data-key="materialName" value="${esc(x.materialName)}" placeholder="鸡腿肉、面粉、鸡蛋"></div>
+<div class="field"><label>包装单位</label><div class="unitrow"><button type="button" class="unitbtn ${x.unitType === "g" ? "active" : ""}" data-unit="g">克重 (g)</button><button type="button" class="unitbtn ${x.unitType === "pcs" ? "active" : ""}" data-unit="pcs">个数 (pcs)</button></div></div>
+<div class="field"><label>整包装总${x.unitType === "g" ? "克重 (g)" : "数量 (pcs)"}</label><input data-key="packageQty" type="number" min="0" step="any" value="${esc(x.packageQty)}" placeholder="${x.unitType === "g" ? "1000" : "30"}"></div>
+<div class="field"><label>整包装价格 (RM)</label><input data-key="packagePrice" type="number" min="0" step=".01" value="${esc(x.packagePrice)}" placeholder="12.50"></div>
+<div class="field"><label>所需${x.unitType === "g" ? "克重 (g)" : "个数 (pcs)"}</label><input data-key="requiredQty" type="number" min="0" step="any" value="${esc(x.requiredQty)}" placeholder="实际使用量"></div></div><div class="costline"><span>材料使用成本</span><b>${money(cost(x))}</b></div></div>`).join("");
+}
+
+$("#ingredients").addEventListener("input", e => {
+  const el = e.target.closest(".ingredient");
+  const x = st.items.find(a => a.id === el?.dataset.id);
+  if (x) { x[e.target.dataset.key] = e.target.value; calc(); }
+});
+
+$("#ingredients").addEventListener("click", e => {
+  const el = e.target.closest(".ingredient");
+  const x = st.items.find(a => a.id === el?.dataset.id);
+  if (!x) return;
+  if (e.target.dataset.remove) { st.items = st.items.filter(a => a.id !== e.target.dataset.remove); drawItems(); calc(); }
+  if (e.target.dataset.unit) { x.unitType = e.target.dataset.unit; drawItems(); calc(); }
+});
+
+function calc() {
+  const total = st.items.reduce((s, x) => s + cost(x), 0);
+  const sell = N($("#sell").value || 0);
+  const profit = sell - total;
+  const margin = sell > 0 ? profit / sell * 100 : null;
+  const markup = total > 0 ? profit / total * 100 : null;
+  $("#total").textContent = money(total);
+  $("#sumsell").textContent = money(sell);
+  $("#profit").textContent = money(profit);
+  $("#profit").style.color = profit < 0 ? "#b42318" : "";
+  $("#costrate").textContent = sell > 0 ? (total / sell * 100).toFixed(2) + "%" : "—";
+  $("#markup").textContent = markup === null ? "—" : markup.toFixed(2) + "%";
+  $("#margin").textContent = margin === null ? "—" : margin.toFixed(2) + "%";
+  $("#margin").style.color = margin !== null && margin < 0 ? "#b42318" : "";
+  $("#note").textContent = margin === null ? "填写卖价后自动计算" : margin < 0 ? "亏损：卖价低于材料成本" : "每售出一份的毛利率";
+  $("#bar").style.width = Math.max(0, Math.min(100, margin || 0)) + "%";
+  $("#ingredients").querySelectorAll(".ingredient").forEach((el, i) => el.querySelector(".costline b").textContent = money(cost(st.items[i])));
+}
+
+$("#sell").addEventListener("input", calc);
+$("#add").onclick = () => addItem();
+
+function reset() {
+  st.editing = null;
+  $("#foodName").value = "";
+  $("#sell").value = "";
+  st.items = [];
+  addItem();
+  $("#formTitle").textContent = "建立食品成本记录";
+  $("#save").textContent = "保存食品记录";
+  calc();
+}
+$("#reset").onclick = reset;
+
+function validate(p) {
+  if (!p.name || p.name.length > 120) return "请填写食品名称（最多 120 字）";
+  if (!Number.isFinite(p.sellingPrice) || p.sellingPrice < 0) return "卖价必须是 0 或以上";
+  if (!p.ingredients.length || p.ingredients.length > 100) return "请添加 1 到 100 项材料";
+  const ingredients = [];
+  for (let i = 0; i < p.ingredients.length; i++) {
+    const x = p.ingredients[i];
+    if (!x.materialName) return `材料 ${i + 1}：请填写名称`;
+    if (!["g", "pcs"].includes(x.unitType)) return `材料 ${i + 1}：单位无效`;
+    if (!(x.packageQty > 0) || !Number.isFinite(x.packageQty)) return `材料 ${i + 1}：包装总量必须大于 0`;
+    if (!(x.packagePrice >= 0) || !Number.isFinite(x.packagePrice)) return `材料 ${i + 1}：包装价格无效`;
+    if (!(x.requiredQty >= 0) || !Number.isFinite(x.requiredQty)) return `材料 ${i + 1}：使用量无效`;
+    ingredients.push({ ...x, cost: x.packagePrice / x.packageQty * x.requiredQty });
+  }
+  const totalCost = ingredients.reduce((s, x) => s + x.cost, 0);
+  const grossProfit = p.sellingPrice - totalCost;
+  return {
+    name: p.name,
+    sellingPrice: p.sellingPrice,
+    ingredients,
+    totalCost,
+    grossProfit,
+    marginPercent: p.sellingPrice > 0 ? grossProfit / p.sellingPrice * 100 : null,
+    markupPercent: totalCost > 0 ? grossProfit / totalCost * 100 : null
+  };
+}
+
+function drawRecords() {
+  const q = $("#search").value.trim().toLowerCase();
+  const rows = st.records.filter(r => !q || String(r.name || "").toLowerCase().includes(q));
+  $("#records").innerHTML = rows.length ? rows.map(r => `<tr><td><b>${esc(r.name)}</b></td><td>${asArray(r.ingredients).length}</td><td>${money(r.totalCost)}</td><td>${money(r.sellingPrice)}</td><td>${money(r.grossProfit)}</td><td><b>${r.marginPercent == null ? "—" : Number(r.marginPercent).toFixed(2) + "%"}</b></td><td><button class="tiny" data-edit="${r.id}">编辑</button> <button class="tiny del" data-del="${r.id}">删除</button></td></tr>`).join("") : `<tr><td colspan="7" class="empty">${q ? "没有符合搜索的记录。" : "还没有记录，添加第一道食品吧。"}</td></tr>`;
+}
+
+$("#save").onclick = async () => {
+  const raw = {
+    name: $("#foodName").value.trim(),
+    sellingPrice: N($("#sell").value || 0),
+    ingredients: st.items.map(({ materialName, unitType, packageQty, packagePrice, requiredQty }) => ({
+      materialName: materialName.trim(), unitType, packageQty: N(packageQty), packagePrice: N(packagePrice), requiredQty: N(requiredQty)
+    }))
+  };
+  const data = validate(raw);
+  if (typeof data === "string") return toast(data, true);
+  const b = $("#save");
+  b.disabled = true;
+  try {
+    const now = Date.now();
+    if (st.editing) {
+      await update(ref(db, "recipes/" + st.editing), { ...data, updatedAt: now });
+      toast("记录已更新");
+    } else {
+      const created = push(recipesRef);
+      await set(created, { ...data, createdAt: now, updatedAt: now });
+      toast("食品记录已保存");
+    }
+    reset();
+  } catch (e) {
+    toast(e.message || "保存失败，请检查 Firebase 规则", true);
+  } finally {
+    b.disabled = false;
+  }
+};
+
+$("#records").addEventListener("click", async e => {
+  const id = e.target.dataset.edit, del = e.target.dataset.del;
+  if (id) {
+    const r = st.records.find(x => x.id === id);
+    if (!r) return;
+    st.editing = id;
+    $("#foodName").value = r.name;
+    $("#sell").value = r.sellingPrice;
+    st.items = asArray(r.ingredients).map(x => ({ id: crypto.randomUUID(), ...x }));
+    drawItems();
+    calc();
+    $("#formTitle").textContent = "编辑食品成本记录";
+    $("#save").textContent = "保存修改";
+    scrollTo({ top: 0, behavior: "smooth" });
+  }
+  if (del) {
+    const r = st.records.find(x => x.id === del);
+    if (r && confirm(`确定删除「${r.name}」？`)) {
+      try { await remove(ref(db, "recipes/" + del)); toast("已删除"); }
+      catch (err) { toast(err.message || "删除失败", true); }
+    }
+  }
+});
+
+$("#search").addEventListener("input", () => {
+  clearTimeout(st.timer);
+  st.timer = setTimeout(drawRecords, 150);
+});
+
+onValue(ref(db, ".info/connected"), snap => {
+  const ok = snap.val() === true;
+  $("#status").classList.toggle("ok", ok);
+  $("#statusText").textContent = ok ? "Firebase 已连接" : "Firebase 未连接";
+});
+
+onValue(recipesRef, snap => {
+  const val = snap.val() || {};
+  st.records = Object.entries(val).map(([id, d]) => ({ id, ...d, ingredients: asArray(d.ingredients) }))
+    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  drawRecords();
+}, err => {
+  $("#statusText").textContent = "数据库读取失败";
+  $("#records").innerHTML = `<tr><td colspan="7" class="empty">${esc(err.message || "请检查 Firebase Realtime Database 规则")}</td></tr>`;
+  toast("无法读取 Firebase，请检查数据库规则", true);
+});
+
+addItem();
+</script>
+</body>
+</html>
